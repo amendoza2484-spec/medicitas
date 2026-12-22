@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block titulo %}Cita · MediCitas{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>Cita #{{ cita.id }}</h1>
+  <p><strong>Fecha:</strong> {{ cita.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</p>
+  <p><strong>Paciente:</strong> {{ cita.paciente.nombre }} · <strong>Médico:</strong> {{ cita.medico.nombre }}</p>
+  <p><strong>Motivo:</strong> {{ cita.motivo }}</p>
+  <p><strong>Estado:</strong> {{ cita.estado }}</p>
+  <p><strong>Nota / resultado:</strong> {{ cita.nota or 'Sin nota todavía' }}</p>
+</div>
+{% if current_user.rol == 'medico' and cita.medico_id == current_user.id %}
+<div class="tarjeta">
+  <form method="post" action="{{ url_for('citas.agregar_nota', cita_id=cita.id) }}">
+    {{ form.hidden_tag() }}
+    {{ form.nota.label }}{{ form.nota(rows=4) }}
+    <p><button type="submit">Guardar nota</button></p>
+  </form>
+</div>
+{% endif %}
+{% endblock %}

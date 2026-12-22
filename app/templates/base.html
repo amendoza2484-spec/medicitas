@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block titulo %}MediCitas{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='estilos.css') }}">
+</head>
+<body>
+<header>
+  <strong>MediCitas</strong>
+  {% if current_user.is_authenticated %}
+    {% if current_user.rol == 'admin' %}<a href="{{ url_for('admin.usuarios') }}">Usuarios</a>
+    {% else %}<a href="{{ url_for('citas.listar') }}">Mis citas</a>{% endif %}
+    {% if current_user.rol == 'paciente' %}<a href="{{ url_for('citas.nueva') }}">Nueva cita</a>{% endif %}
+    <span>{{ current_user.nombre }} ({{ current_user.rol }})</span>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit">Salir</button>
+    </form>
+  {% endif %}
+</header>
+<main>
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+    {% for categoria, texto in mensajes %}<p class="{{ categoria }}">{{ texto }}</p>{% endfor %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+</body>
+</html>

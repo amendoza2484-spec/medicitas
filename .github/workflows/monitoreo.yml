@@ -1,0 +1,42 @@
+name: Monitoreo
+
+on:
+  schedule:
+    - cron: "0 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  disponibilidad:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - name: La aplicación responde en /health
+        run: |
+          curl -fsS --max-time 30 --retry 4 --retry-delay 20 --retry-all-errors "$APP_URL/health"
+
+  cabeceras:
+    runs-on: ubuntu-latest
+    env:
+      APP_URL: ${{ vars.APP_URL }}
+    steps:
+      - name: Cabeceras de seguridad presentes
+        run: |
+          H=$(curl -sS --retry 4 --retry-delay 20 --retry-all-errors -D - -o /dev/null "$APP_URL/health" | tr 'A-Z' 'a-z')
+          falta=0
+          for c in content-security-policy x-content-type-options x-frame-options strict-transport-security referrer-policy; do
+            echo "$H" | grep -q "^$c:" || { echo "Falta: $c"; falta=1; }
+          done
+          exit $falta
+
+  reescaneo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Reescanear la imagen en producción
+        run: |
+          IMG="ghcr.io/${GITHUB_REPOSITORY,,}:produccion"
+          docker run --rm aquasec/trivy:0.57.1 image --exit-code 1 \
+            --severity CRITICAL,HIGH --ignore-unfixed "$IMG"

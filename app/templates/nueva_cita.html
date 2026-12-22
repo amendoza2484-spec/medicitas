@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Nueva cita · MediCitas{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>Solicitar cita</h1>
+  <form method="post">
+    {{ form.hidden_tag() }}
+    {% for campo in [form.medico_id, form.fecha_hora, form.motivo] %}
+      {{ campo.label }}{{ campo() }}
+      {% for e in campo.errors %}<span class="error">{{ e }}</span>{% endfor %}
+    {% endfor %}
+    <p><button type="submit">Solicitar</button></p>
+  </form>
+</div>
+{% endblock %}

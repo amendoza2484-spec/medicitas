@@ -1,0 +1,10 @@
+body{font-family:system-ui,Arial,sans-serif;margin:0;background:#f4f6fa;color:#1d2433}
+header{background:#1f3864;color:#fff;padding:.7rem 1.2rem;display:flex;gap:1rem;align-items:center}
+header a{color:#fff;text-decoration:none}header form{margin-left:auto}
+main{max-width:860px;margin:1.5rem auto;padding:0 1rem}
+.tarjeta{background:#fff;border:1px solid #d5dbe8;border-radius:8px;padding:1rem 1.2rem;margin-bottom:1rem}
+label{display:block;margin:.6rem 0 .2rem;font-weight:600}
+input,select,textarea{width:100%;padding:.5rem;border:1px solid #b9c2d6;border-radius:6px;box-sizing:border-box}
+button,.boton{background:#2e5597;color:#fff;border:0;border-radius:6px;padding:.5rem 1rem;cursor:pointer;text-decoration:none;display:inline-block}
+.error{color:#b3261e}.ok{color:#1b6e3c}table{width:100%;border-collapse:collapse}
+th,td{border-bottom:1px solid #e1e6f0;padding:.5rem;text-align:left}

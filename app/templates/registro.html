@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo or 'Crear cuenta' }} · MediCitas{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>{{ titulo or 'Crear cuenta de paciente' }}</h1>
+  <form method="post" autocomplete="off">
+    {{ form.hidden_tag() }}
+    {% for campo in [form.usuario, form.nombre, form.clave, form.confirmar] %}
+      {{ campo.label }}{{ campo() }}
+      {% for e in campo.errors %}<span class="error">{{ e }}</span>{% endfor %}
+    {% endfor %}
+    <p><button type="submit">Guardar</button></p>
+  </form>
+</div>
+{% endblock %}

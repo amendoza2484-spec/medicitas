@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}Iniciar sesión · MediCitas{% endblock %}
+{% block contenido %}
+<div class="tarjeta">
+  <h1>Iniciar sesión</h1>
+  <p>Sistema de práctica con datos ficticios.</p>
+  <form method="post" autocomplete="off">
+    {{ form.hidden_tag() }}
+    {{ form.usuario.label }}{{ form.usuario(autocomplete="username") }}
+    {{ form.clave.label }}{{ form.clave(autocomplete="current-password") }}
+    <p><button type="submit">Entrar</button> <a href="{{ url_for('auth.registro') }}">Crear cuenta de paciente</a></p>
+  </form>
+</div>
+{% endblock %}
