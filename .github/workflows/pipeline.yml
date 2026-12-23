@@ -21,7 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Pruebas con cobertura
         run: |
-          pip install -r requirements-dev.txt
+          pip install --require-hashes --only-binary=:all: -r requirements-dev.txt
           python -m pytest --cov=app --cov-report=xml
       - uses: SonarSource/sonarqube-scan-action@fd88b7d7ccbaefd23d8f36f73b59db7a3d246602 # v6
         env:
@@ -49,7 +49,7 @@ jobs:
           python-version: "3.12"
       - name: Auditoría de dependencias
         run: |
-          pip install pip-audit
+          pip install --require-hashes --only-binary=:all: -r requirements-audit.txt
           pip-audit -r requirements.txt
 
   imagen:
