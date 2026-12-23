@@ -1,4 +1,4 @@
-from flask import Blueprint, current_app, flash, redirect, render_template, session, url_for
+from flask import Blueprint, current_app, flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from .extensions import db, limiter
@@ -9,8 +9,14 @@ from .seguridad import hashear, limpiar, log, verificar
 bp = Blueprint("auth", __name__)
 
 
+def _clave_por_cuenta():
+    """Limita por cuenta objetivo: sigue funcionando aunque el ataque rote de IP o el proxy oculte la IP real."""
+    return "cuenta:" + (request.form.get("usuario") or "").strip().lower()[:64]
+
+
 @bp.route("/login", methods=["GET", "POST"])
 @limiter.limit(lambda: current_app.config["LIMITE_LOGIN"], methods=["POST"])
+@limiter.limit(lambda: current_app.config["LIMITE_LOGIN"], methods=["POST"], key_func=_clave_por_cuenta, scope="login-cuenta")
 def login():
     if current_user.is_authenticated:
         return redirect(url_for("citas.listar"))
@@ -25,7 +31,7 @@ def login():
             log.info("login_exitoso usuario=%r rol=%s", limpiar(usuario.usuario), usuario.rol)
             return redirect(url_for("citas.listar"))
         # La clave NUNCA se registra; el mensaje es el mismo exista o no el usuario
-        log.warning("login_fallido usuario=%r", limpiar(form.usuario.data))
+        log.warning("login_fallido usuario=%r ip=%s", limpiar(form.usuario.data), limpiar(request.remote_addr))
         flash("Credenciales inválidas", "error")
         return render_template("login.html", form=form), 401
     return render_template("login.html", form=form)

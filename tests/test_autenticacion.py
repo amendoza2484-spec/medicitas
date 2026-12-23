@@ -36,6 +36,18 @@ def test_limite_de_intentos_bloquea_al_sexto(app):
     assert 429 in codigos[5:]
 
 
+def test_limite_por_cuenta_aunque_cambie_la_ip(app):
+    """El ataque distribuido (una IP distinta en cada intento) contra una misma cuenta también se frena."""
+    c = app.test_client()
+    codigos = []
+    for n in range(7):
+        r = c.post("/login", data={"usuario": "paciente1", "clave": "incorrecta-123456", "csrf_token": token(c)},
+                   environ_overrides={"REMOTE_ADDR": f"10.0.0.{n + 1}"})
+        codigos.append(r.status_code)
+    assert codigos[:5] == [401] * 5
+    assert 429 in codigos[5:]
+
+
 def test_login_sin_csrf_es_rechazado(app):
     r = app.test_client().post("/login", data={"usuario": "admin", "clave": CLAVE})
     assert r.status_code == 400
