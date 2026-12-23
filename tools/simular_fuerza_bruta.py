@@ -23,7 +23,9 @@ token = re.search(r'name="csrf_token"[^>]*value="([^"]+)"', html).group(1)
 for n in range(1, intentos + 1):
     datos = urllib.parse.urlencode({"usuario": usuario, "clave": f"intento-inventado-{n:03d}", "csrf_token": token}).encode()
     try:
-        codigo = abrir(base + "/login", data=datos, timeout=60).status
+        # Sobre HTTPS, Flask-WTF exige la cabecera Referer; un navegador real la envía siempre.
+        peticion = urllib.request.Request(base + "/login", data=datos, headers={"Referer": base + "/login"})
+        codigo = abrir(peticion, timeout=60).status
     except urllib.error.HTTPError as e:
         codigo = e.code
     print(f"intento {n:02d}: HTTP {codigo}")
