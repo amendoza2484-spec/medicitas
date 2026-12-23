@@ -20,7 +20,7 @@ $controles = @(
  @("Validación de entradas (cita)",             "app/forms.py",      "class CitaForm", 9, "T04"),
  @("Consultas parametrizadas con ORM",          "app/auth.py",       "Consulta parametrizada", 2, "T04, H4"),
  @("Protección CSRF global",                    "app/extensions.py", "csrf = CSRFProtect", 1, "T05, H5"),
- @("Límite de intentos en el inicio de sesión", "app/auth.py",       "@limiter.limit(lambda: current_app.config[`"LIMITE_LOGIN`"]", 2, "T01, T13, H2"),
+ @("Límite de intentos por IP y por cuenta",    "app/auth.py",       "def _clave_por_cuenta", 9, "T01, T13, H2"),
  @("Errores genéricos sin detalles internos",   "app/__init__.py",   "def pagina_error", 25, "T11"),
  @("Secretos solo en variables de entorno",     "app/config.py",     "SECRET_KEY = os.environ", 1, "T11"),
  @("La app no arranca sin SECRET_KEY",          "app/__init__.py",   "if not app.config.get(`"SECRET_KEY`")", 3, "T11"),
