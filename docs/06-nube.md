@@ -1,6 +1,8 @@
 # Check 6 — Despliegue seguro en la nube (Render)
 
-**URL pública:** `REEMPLAZAR_URL_RENDER` (solo HTTPS).
+**URL pública:** https://medicitas-i3v4.onrender.com (solo HTTPS).
+**Ejecución del pipeline que despliega (con aprobación del entorno `production`):** https://github.com/amendoza2484-spec/medicitas/actions/runs/51232833086
+**Paquete de la imagen (GHCR, público):** https://github.com/users/amendoza2484-spec/packages/container/package/medicitas
 
 ## 1. Configuración segura
 - **Solo HTTPS:** Render termina TLS; la aplicación envía HSTS y la cookie de sesión es `Secure`.
@@ -9,6 +11,12 @@
 - **Despliegue de la imagen exacta aprobada:** el job `publicar` empuja la imagen etiquetada con el SHA del commit y llama al Deploy Hook con esa imagen, solo después de la aprobación del entorno `production`.
 - **Health check:** *Health Check Path* = `/health`.
 - **Contenedor sin root** (uid 10001) y base de datos efímera en `/tmp` con datos ficticios.
+
+## Evidencia del despliegue
+- Render muestra el despliegue con *Trigger: Deploy Hook* y el SHA del commit aprobado (`e896392…`), estado **Live** (captura `evidencias/09-render-live-deploy-hook.png`).
+- Pantalla de inicio de sesión servida por HTTPS (captura `evidencias/10-url-publica-login.png`).
+- El servicio de Render tiene el auto-despliegue desactivado: solo el pipeline puede desplegar.
+- Primer despliegue manual: imagen `9b151fb…`; despliegues siguientes: solo por Deploy Hook desde `publicar`.
 
 ## 2. Matriz de responsabilidad compartida
 | Capa | Quién la asegura | Detalle |
@@ -28,3 +36,6 @@
 | Monitoreo y respuesta a incidentes | **Equipo** | Logs, `monitoreo.yml`, alertas por correo |
 
 **Idea clave:** Render protege la infraestructura *sobre la que* corre la aplicación; la seguridad *de* la aplicación, de sus datos y de quién entra es del equipo.
+
+## 3. Observación operativa (red en Render)
+Detrás de Render, la aplicación ve como IP del cliente direcciones **privadas del proxy interno** (`10.x.x.x`, tres distintas durante la prueba), no la IP pública del cliente. Por eso el límite de intentos solo por IP no frenó la simulación de fuerza bruta y se añadió un límite **por cuenta** (ver `07-incidente.md`). Pendiente: identificar de forma fiable la cabecera con la IP real del cliente en Render antes de confiar en ella.

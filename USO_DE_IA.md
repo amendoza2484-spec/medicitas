@@ -20,11 +20,12 @@
 3. "Genera el modelo de amenazas STRIDE (≥12 amenazas) y el análisis OWASP con vectores CVSS para esta app."
 
 ## Qué hubo que corregir de lo que propuso la IA
-> Revise y ajuste esta lista con lo que **usted** realmente corrija durante el proyecto.
-
-- Las primeras pruebas fallaron: el auxiliar que extrae el token CSRF asumía un orden fijo de atributos HTML y las páginas con sesión iniciada no tenían formularios con token. Se corrigió la expresión regular y se obtiene el token desde `/registro`.
-- Las pruebas contenían contraseñas literales que Gitleaks podía marcar como secreto; se reemplazaron por valores generados en tiempo de ejecución.
-- El limitador de intentos usa memoria del proceso: se fijó **un solo worker** de gunicorn para que el conteo sea coherente.
-- La IA asumió que yo mismo podría aprobar mis cambios; no es cierto en general. Se consultó al profesor, que autorizó el trabajo individual, y se documenta como excepción (PR + checks obligatorios, `production` con revisor propio, sin bypass).
-- COMPLETAR: hallazgos de SonarQube Cloud que la IA no anticipó y cómo se corrigieron.
-- COMPLETAR: cualquier otro ajuste hecho durante el despliegue en Render.
+- **Pruebas frágiles:** el auxiliar que extrae el token CSRF asumía un orden fijo de atributos HTML y las páginas con sesión iniciada no tenían formularios con token. Se corrigió la expresión regular y se obtiene el token desde `/registro`.
+- **Falsos positivos de Gitleaks:** las pruebas contenían contraseñas literales; se reemplazaron por valores generados en tiempo de ejecución.
+- **Límite de intentos que no funcionaba en producción:** la IA propuso limitar solo por IP y las pruebas locales pasaban, pero detrás de Render la aplicación ve varias IP internas rotativas y la fuerza bruta no se frenó (24 intentos sin 429). Se detectó con la simulación del Check 7, se añadió un límite por cuenta y una prueba que falla sin la corrección.
+- **Script de simulación incorrecto:** la primera versión no enviaba la cabecera `Referer` y la protección CSRF sobre HTTPS la rechazó (HTTP 400). Se corrigió.
+- **Instalación de dependencias insegura:** el pipeline y el `Dockerfile` instalaban con `pip install` sin hashes ni `--only-binary`; SonarQube lo marcó (6 incidencias) y se corrigió con archivos de requisitos con hashes (PR #6).
+- **Un solo worker de gunicorn:** los límites en memoria solo son coherentes con un proceso; se fijó `--workers 1`.
+- **Error de permisos de gunicorn** al arrancar como usuario sin privilegios (socket de control en un directorio inexistente); se añadió `--no-control-socket`.
+- **Suposición sobre aprobaciones:** la IA dio a entender que el autor podría aprobar sus cambios. No es así por defecto: se consultó al profesor, que autorizó el trabajo individual, y se documenta como excepción en `docs/05-cicd.md`.
+- **Actualizaciones de Dependabot:** son saltos de versión mayor; no se fusionan a ciegas porque podrían romper el pipeline.
