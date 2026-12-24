@@ -58,4 +58,4 @@ Capturas en `docs/evidencias/` (`14-logs-antes.png` y `15-logs-despues.png`). La
 - MFA para médicos y administradores.
 
 ## 3. Hallazgo adicional de operación
-Durante el arranque del contenedor apareció `Control server error: [Errno 13] Permission denied: '/home/app'`: gunicorn 27 intentaba crear su socket de control en el directorio personal del usuario no-root, que no existe a propósito. No afectó al servicio (`/health` 200). Se corrigió con `--no-control-socket` en el `Dockerfile`.
+Durante el arranque del contenedor apareció `Control server error: [Errno 13] Permission denied: '/home/app'`: gunicorn 27 intentaba crear su socket de control en el directorio personal del usuario no-root, que no existe a propósito. No afectó al servicio (`/health` 200). Se corrigió con `--no-control-socket` en el `Dockerfile` (captura del error original: `evidencias/18-gunicorn-error-permisos.png`).
