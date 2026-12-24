@@ -58,4 +58,4 @@ MediCitas gestiona citas médicas con tres roles: **paciente** (solicita y cance
 | 5 | `docs/05-cicd.md` · https://github.com/amendoza2484-spec/medicitas/actions/runs/51232833086 · https://github.com/amendoza2484-spec/medicitas/pull/6 |
 | 6 | https://medicitas-i3v4.onrender.com · `docs/06-nube.md` |
 | 7 | https://github.com/amendoza2484-spec/medicitas/actions/runs/51228756871 · `docs/07-incidente.md` |
-| 8 | Este informe · presentación: COMPLETAR (enlace o archivo) |
+| 8 | Este informe · presentación: [presentacion.pdf](presentacion.pdf) |
